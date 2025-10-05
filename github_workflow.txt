@@ -1,0 +1,64 @@
+name: Test Notebook
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, '3.10']
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Cache pip packages
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install nbconvert nbformat pytest
+    
+    - name: Download dataset
+      run: |
+        mkdir -p data
+        curl -o data/nba_games.csv https://raw.githubusercontent.com/dataquestio/project-walkthroughs/master/nba_games/nba_games.csv
+    
+    - name: Test notebook execution
+      run: |
+        jupyter nbconvert --to notebook --execute nba_game_prediction.ipynb --output test_output.ipynb
+    
+    - name: Verify outputs
+      run: |
+        python -c "
+        import os
+        assert os.path.exists('models/best_model.pkl'), 'Model file not created'
+        assert os.path.exists('results/test_predictions.csv'), 'Predictions file not created'
+        print('✓ All outputs verified')
+        "
+    
+    - name: Upload artifacts
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: notebook-output-${{ matrix.python-version }}
+        path: |
+          test_output.ipynb
+          results/
+          models/
