@@ -1,6 +1,6 @@
 # 🏀 NBA Game Prediction with Machine Learning
 
-A comprehensive machine learning project that predicts NBA game outcomes using historical data and advanced feature engineering. This project goes beyond basic tutorials by implementing rolling statistics, momentum indicators, and multiple ML models with proper time-series validation.
+Aa comprehensive machine learning project that predicts NBA game outcomes using historical data and advanced feature engineering. This project goes beyond basic tutorials by implementing rolling statistics, momentum indicators, and multiple ML models with proper time-series validation.
 
 ![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
